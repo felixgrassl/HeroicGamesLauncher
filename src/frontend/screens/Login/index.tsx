@@ -3,7 +3,7 @@ import './index.scss'
 import { useTranslation } from 'react-i18next'
 
 import { Alert, Button, UpdateComponent } from '../../components/UI'
-import StoreCard from './components/StoreCard'
+import StoreCard, { StoreCardProps } from './components/StoreCard'
 import SIDLogin from './components/SIDLogin'
 import ItchioLogin from './components/ItchioLogin'
 import SteamLogin from './components/SteamLogin'
@@ -130,6 +130,128 @@ export default React.memo(function NewLogin() {
     return <UpdateComponent />
   }
 
+  const stores: StoreCardProps[] = [
+    {
+      storeKey: 'gog',
+      runner: 'gog',
+      title: t('login.title_gog', 'GOG'),
+      description: t(
+        'login.description_gog',
+        'Buy and play DRM free games from GOG.com.'
+      ),
+      isLoggedIn: isGogLoggedIn,
+      user: gog.username,
+      loginUrl: gogLoginPath,
+      storeRoute: '/store/gog',
+      logout: gog.logout,
+      disabled: oldMac
+    },
+    {
+      storeKey: 'epic',
+      runner: 'legendary',
+      title: t('login.title_epic', 'Epic Games'),
+      description: t(
+        'login.description_epic',
+        'Buy and play games from the Epic Games Store.'
+      ),
+      isLoggedIn: isEpicLoggedIn,
+      user: epic.username,
+      loginUrl: epicLoginPath,
+      storeRoute: '/store/epic',
+      logout: epic.logout,
+      alternativeLoginAction: () => setShowSidLogin(true),
+      disabled: oldMac
+    },
+    ...(steam.enabled
+      ? [
+          {
+            storeKey: 'steam',
+            runner: 'steam' as const,
+            title: t('login.title_steam', 'Steam'),
+            description: t(
+              'login.description_steam',
+              'Buy and play games from Steam.'
+            ),
+            isLoggedIn: isSteamLoggedIn,
+            user: steamUser?.username || 'Unknown',
+            storeRoute: '/store/steam',
+            logout: steamUser
+              ? () => steam.logoutUser(steamUser.steamId)
+              : steam.logout,
+            loginAction: () => setShowSteamLogin(true),
+            disabled: oldMac
+          }
+        ]
+      : []),
+    {
+      storeKey: 'itchio',
+      runner: 'itchio',
+      title: t('login.title_itchio', 'itch.io'),
+      description: t(
+        'login.description_itchio',
+        'Discover and play indie games from itch.io.'
+      ),
+      isLoggedIn: isItchioLoggedIn,
+      user: itchio.username || 'Unknown',
+      loginUrl: itchioLoginPath,
+      storeRoute: '/store/itchio',
+      logout: itchio.logout,
+      alternativeLoginAction: () => setShowItchioLogin(true),
+      disabled: oldMac
+    },
+    {
+      storeKey: 'nile',
+      runner: 'nile',
+      title: t('login.title_amazon', 'Amazon Games'),
+      description: t(
+        'login.description_amazon',
+        'Claim and play games with Amazon Prime Gaming.'
+      ),
+      isLoggedIn: isAmazonLoggedIn,
+      user: amazon.username || 'Unknown',
+      loginUrl: amazonLoginPath,
+      storeRoute: '/store/amazon',
+      logout: amazon.logout,
+      disabled: oldMac
+    },
+    ...(zoom.enabled
+      ? [
+          {
+            storeKey: 'zoom',
+            runner: 'zoom' as const,
+            title: t('login.title_zoom', 'Zoom Platform'),
+            description: t(
+              'login.description_zoom',
+              'Buy and play DRM free games from Zoom Platform.'
+            ),
+            isLoggedIn: isZoomLoggedIn,
+            user: zoom.username,
+            loginUrl: zoomLoginPath,
+            storeRoute: '/store/zoom',
+            logout: zoom.logout,
+            disabled: oldMac
+          }
+        ]
+      : []),
+    {
+      storeKey: 'humble-bundle',
+      runner: 'humble-bundle',
+      title: t('login.title_humble_bundle', 'Humble Bundle'),
+      description: t(
+        'login.description_humble_bundle',
+        'Play games from your Humble Bundle library.'
+      ),
+      isLoggedIn: isHumbleBundleLoggedIn,
+      user: humbleBundle.email,
+      loginUrl: humbleBundleLoginPath,
+      storeRoute: '/store/humble-bundle',
+      logout: humbleBundle.logout,
+      disabled: oldMac
+    }
+  ]
+  const connectedStores = stores.filter((store) => store.isLoggedIn)
+  const otherStores = stores.filter((store) => !store.isLoggedIn)
+
   return (
     <div className="storesPage">
       {showSidLogin && (
@@ -187,123 +309,31 @@ export default React.memo(function NewLogin() {
         </Alert>
       )}
 
-      <div className="storeCardGrid">
-        <StoreCard
-          storeKey="gog"
-          runner="gog"
-          title={t('login.title_gog', 'GOG')}
-          description={t(
-            'login.description_gog',
-            'Buy and play DRM free games from GOG.com.'
-          )}
-          isLoggedIn={isGogLoggedIn}
-          user={gog.username}
-          loginUrl={gogLoginPath}
-          storeRoute="/store/gog"
-          logout={gog.logout}
-          disabled={oldMac}
-        />
-        <StoreCard
-          storeKey="epic"
-          runner="legendary"
-          title={t('login.title_epic', 'Epic Games')}
-          description={t(
-            'login.description_epic',
-            'Buy and play games from the Epic Games Store.'
-          )}
-          isLoggedIn={isEpicLoggedIn}
-          user={epic.username}
-          loginUrl={epicLoginPath}
-          storeRoute="/store/epic"
-          logout={epic.logout}
-          alternativeLoginAction={() => setShowSidLogin(true)}
-          disabled={oldMac}
-        />
-        {steam.enabled && (
-          <StoreCard
-            storeKey="steam"
-            runner="steam"
-            title={t('login.title_steam', 'Steam')}
-            description={t(
-              'login.description_steam',
-              'Buy and play games from Steam.'
-            )}
-            isLoggedIn={isSteamLoggedIn}
-            user={steamUser?.username || 'Unknown'}
-            storeRoute="/store/steam"
-            logout={
-              steamUser
-                ? () => steam.logoutUser(steamUser.steamId)
-                : steam.logout
-            }
-            loginAction={() => setShowSteamLogin(true)}
-            disabled={oldMac}
-          />
-        )}
-        <StoreCard
-          storeKey="itchio"
-          runner="itchio"
-          title={t('login.title_itchio', 'itch.io')}
-          description={t(
-            'login.description_itchio',
-            'Discover and play indie games from itch.io.'
-          )}
-          isLoggedIn={isItchioLoggedIn}
-          user={itchio.username || 'Unknown'}
-          loginUrl={itchioLoginPath}
-          storeRoute="/store/itchio"
-          logout={itchio.logout}
-          alternativeLoginAction={() => setShowItchioLogin(true)}
-          disabled={oldMac}
-        />
-        <StoreCard
-          storeKey="nile"
-          runner="nile"
-          title={t('login.title_amazon', 'Amazon Games')}
-          description={t(
-            'login.description_amazon',
-            'Claim and play games with Amazon Prime Gaming.'
-          )}
-          isLoggedIn={isAmazonLoggedIn}
-          user={amazon.username || 'Unknown'}
-          loginUrl={amazonLoginPath}
-          storeRoute="/store/amazon"
-          logout={amazon.logout}
-          disabled={oldMac}
-        />
-        {zoom.enabled && (
-          <StoreCard
-            storeKey="zoom"
-            runner="zoom"
-            title={t('login.title_zoom', 'Zoom Platform')}
-            description={t(
-              'login.description_zoom',
-              'Buy and play DRM free games from Zoom Platform.'
-            )}
-            isLoggedIn={isZoomLoggedIn}
-            user={zoom.username}
-            loginUrl={zoomLoginPath}
-            storeRoute="/store/zoom"
-            logout={zoom.logout}
-            disabled={oldMac}
-          />
-        )}
-        <StoreCard
-          storeKey="humble-bundle"
-          runner="humble-bundle"
-          title={t('login.title_humble_bundle', 'Humble Bundle')}
-          description={t(
-            'login.description_humble_bundle',
-            'Play games from your Humble Bundle library.'
-          )}
-          isLoggedIn={isHumbleBundleLoggedIn}
-          user={humbleBundle.email}
-          loginUrl={humbleBundleLoginPath}
-          storeRoute="/store/humble-bundle"
-          logout={humbleBundle.logout}
-          disabled={oldMac}
-        />
-      </div>
+      {connectedStores.length > 0 && (
+        <section className="storesPage__section">
+          <h2 className="storesPage__sectionTitle">
+            {t('login.status.connected', 'Connected')}
+          </h2>
+          <div className="storeCardGrid">
+            {connectedStores.map((store) => (
+              <StoreCard key={store.storeKey} {...store} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {otherStores.length > 0 && (
+        <section className="storesPage__section">
+          <h2 className="storesPage__sectionTitle">
+            {t('login.status.not_connected', 'Not connected')}
+          </h2>
+          <div className="storeRows">
+            {otherStores.map((store) => (
+              <StoreCard key={store.storeKey} {...store} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 })

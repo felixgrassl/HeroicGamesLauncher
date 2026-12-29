@@ -10,7 +10,7 @@
 
 .storesPage__hero,
 .storesPage__notice,
-.storeCardGrid,
+.storesPage__section,
 .storesPage .disabledMessage {
   width: 100%;
   max-width: 1000px;
@@ -42,6 +42,26 @@
   font-size: var(--body-lg);
   line-height: var(--leading-normal);
   color: var(--on-panel-muted, var(--text-secondary));
+}
+
+.storesPage__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md-fixed);
+}
+
+.storesPage__sectionTitle {
+  margin: 0;
+  font-family: var(--primary-font-family);
+  font-size: var(--title-sm);
+  font-weight: var(--bold);
+  text-align: start;
+  color: var(--on-panel, var(--text-default));
+}
+
+.storeRows {
+  background: var(--panel-surface, var(--background-darker));
+  border-radius: var(--radius-sm);
 }
 
 .storeCardGrid {

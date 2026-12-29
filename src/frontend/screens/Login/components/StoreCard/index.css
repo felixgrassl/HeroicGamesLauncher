@@ -59,17 +59,6 @@
   width: 100%;
 }
 
-.storeCard__actionRow--withAlternative {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.storeCard__actionRow--withAlternative
-  > .Button:not(.storeCard__alternativeLogin) {
-  flex: 1 1 auto;
-}
-
 .storeCard__actions .Button {
   transition:
     transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
@@ -90,6 +79,58 @@
 }
 
 .storeCard.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.storeRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md-fixed);
+  padding: var(--space-md-fixed) var(--space-lg-fixed);
+}
+
+.storeRow + .storeRow {
+  border-top: 1px solid var(--divider);
+}
+
+.storeRow .storeRow__badge {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+}
+
+.storeRow__body {
+  flex: 1 1 240px;
+  min-width: 0;
+  text-align: start;
+}
+
+.storeRow__title {
+  margin: 0;
+  font-family: var(--primary-font-family);
+  font-size: var(--body-lg);
+  font-weight: var(--bold);
+  line-height: var(--leading-tight);
+  color: var(--on-panel, var(--text-default));
+}
+
+.storeRow__description {
+  margin: 0;
+  font-size: var(--body-md);
+  line-height: var(--leading-normal);
+  color: var(--on-panel-muted, var(--text-secondary));
+}
+
+.storeRow__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm-fixed);
+}
+
+.storeRow.disabled {
   opacity: 0.5;
   pointer-events: none;
 }

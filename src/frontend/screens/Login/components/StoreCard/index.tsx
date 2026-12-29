@@ -2,14 +2,7 @@ import { ReactNode, useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import classNames from 'classnames'
-import {
-  Circle,
-  CircleCheck,
-  LoaderCircle,
-  LogIn,
-  LogOut,
-  Store
-} from 'lucide-react'
+import { CircleCheck, LoaderCircle, LogIn, LogOut, Store } from 'lucide-react'
 import { Runner } from 'common/types'
 import FeatureCard from 'frontend/components/UI/FeatureCard'
 import Badge from 'frontend/components/UI/Badge'
@@ -19,7 +12,7 @@ import StoreBadge from 'frontend/components/UI/StoreBadge'
 import ContextProvider from 'frontend/state/ContextProvider'
 import './index.css'
 
-interface StoreCardProps {
+export interface StoreCardProps {
   storeKey: string
   runner: Runner
   title: string
@@ -98,7 +91,7 @@ export default function StoreCard({
       (String(user).length > maxNameLength ? '...' : '')
     : ''
 
-  const status: ReactNode = isLoggedIn ? (
+  const status: ReactNode = (
     <Badge
       variant="success"
       glyph={CircleCheck}
@@ -111,16 +104,12 @@ export default function StoreCard({
           })
         : t('login.status.connected', 'Connected')}
     </Badge>
-  ) : (
-    <Badge variant="neutral" glyph={Circle} className="storeCard__status">
-      {t('login.status.not_connected', 'Not connected')}
-    </Badge>
   )
 
   const browseStoreButton = (
     <Button
-      variant={isLoggedIn ? 'secondary' : 'ghost'}
-      size="md"
+      variant={isLoggedIn ? 'secondary' : 'tertiary'}
+      size={isLoggedIn ? 'md' : 'sm'}
       icon={<Icon glyph={Store} size="md" />}
       disabled={disabled}
       onClick={openStore}
@@ -129,6 +118,42 @@ export default function StoreCard({
       {t('login.browse_store', 'Browse store')}
     </Button>
   )
+
+  if (!isLoggedIn) {
+    return (
+      <div className={classNames('storeRow', storeKey, { disabled })}>
+        <StoreBadge runner={runner} className="storeRow__badge" />
+        <div className="storeRow__body">
+          <h3 className="storeRow__title">{title}</h3>
+          <p className="storeRow__description">{description}</p>
+        </div>
+        <div className="storeRow__actions">
+          {alternativeLoginAction && (
+            <Button
+              variant="link"
+              size="sm"
+              disabled={disabled}
+              onClick={alternativeLoginAction}
+              className="storeRow__alternativeLogin"
+            >
+              {t('login.alternative_method', 'Alternative login')}
+            </Button>
+          )}
+          {browseStoreButton}
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Icon glyph={LogIn} size="md" />}
+            disabled={disabled}
+            onClick={login}
+            className="storeRow__login"
+          >
+            {t('login.button', 'Log in')}
+          </Button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className={classNames('storeCard', storeKey, { disabled })}>
@@ -141,59 +166,27 @@ export default function StoreCard({
         meta={status}
         action={
           <div className="storeCard__actions">
-            {isLoggedIn ? (
-              <div className="storeCard__actionRow">
-                {browseStoreButton}
-                <Button
-                  variant="tertiary"
-                  size="md"
-                  icon={
-                    <Icon
-                      glyph={isLoggingOut ? LoaderCircle : LogOut}
-                      size="md"
-                      className={isLoggingOut ? 'lucide-spin' : undefined}
-                    />
-                  }
-                  disabled={isLoggingOut}
-                  onClick={handleLogout}
-                  className="storeCard__logout"
-                >
-                  {isLoggingOut
-                    ? `${t('userselector.logging_out', 'Logging out')}...`
-                    : t('userselector.logout', 'Logout')}
-                </Button>
-              </div>
-            ) : (
-              <div
-                className={classNames('storeCard__actionRow', {
-                  'storeCard__actionRow--withAlternative':
-                    alternativeLoginAction
-                })}
+            <div className="storeCard__actionRow">
+              {browseStoreButton}
+              <Button
+                variant="tertiary"
+                size="md"
+                icon={
+                  <Icon
+                    glyph={isLoggingOut ? LoaderCircle : LogOut}
+                    size="md"
+                    className={isLoggingOut ? 'lucide-spin' : undefined}
+                  />
+                }
+                disabled={isLoggingOut}
+                onClick={handleLogout}
+                className="storeCard__logout"
               >
-                <Button
-                  variant="secondary"
-                  size="md"
-                  icon={<Icon glyph={LogIn} size="md" />}
-                  disabled={disabled}
-                  onClick={login}
-                  className="storeCard__login"
-                >
-                  {t('login.button', 'Log in')}
-                </Button>
-                {browseStoreButton}
-                {alternativeLoginAction && (
-                  <Button
-                    variant="link"
-                    size="sm"
-                    disabled={disabled}
-                    onClick={alternativeLoginAction}
-                    className="storeCard__alternativeLogin"
-                  >
-                    {t('login.alternative_method', 'Alternative login')}
-                  </Button>
-                )}
-              </div>
-            )}
+                {isLoggingOut
+                  ? `${t('userselector.logging_out', 'Logging out')}...`
+                  : t('userselector.logout', 'Logout')}
+              </Button>
+            </div>
           </div>
         }
       />
